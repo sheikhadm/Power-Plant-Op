@@ -30,7 +30,7 @@ def check_gas_and_yield(kwh: float, gas_flow: float) -> str | None:
     if kwh == 0:
         if gas_flow > IDLE_LEAK_THRESHOLD:
             return f"CRIT_IDLE_GAS_LEAK ({gas_flow:.1f} Sm3/h at 0 kWh)"
-        return None
+        return f"OFFLINE"
 
     if gas_flow == 0:
         return f"CRIT_GAS_METER_ZERO (0.0 Sm3/h at {kwh:.1f} kWh)"
@@ -66,12 +66,13 @@ def plant_readings():
                 gas_data = check_gas_and_yield(float(row["kwh"]), float(row["gas_flow"]))
                 if gas_data:
                     print(f'{gas_data} at {row["hour"]}')
-                for x in limits:
-                    if check_reading(x,float(row[x])) :
-                        print(f'{x} Warning ({float(row[x])}) at {row["hour"]} ')
+                if gas_data != 'OFFLINE':
+                    for x in limits:
+                        if check_reading(x,float(row[x])) :
+                            print(f'{x} Warning ({float(row[x])}) at {row["hour"]} ')
     
             except (KeyError, ValueError, TypeError) as err:
-                print(f'[row.get("hour", "UNKNOWN")] DATA_ERROR: skipped row ({err})')
+                print(f'[{row.get("hour", "UNKNOWN")}] DATA_ERROR: skipped row ({err})')
                 continue
 
 plant_readings()
